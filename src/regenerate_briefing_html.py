@@ -4,9 +4,8 @@ Regenerate PA ACA PY2027 HTML briefing from PID-verified data.
 Corrects all erroneous numbers from the previous draft.
 """
 
-from pathlib import Path
-import json
 from datetime import datetime
+from pathlib import Path
 
 # ──────────────────────────────────────────────────────────────────────────────
 # CORRECTED PID TABLE DATA (from Verified Executive Summary, Oct 10, 2026)
@@ -14,19 +13,109 @@ from datetime import datetime
 
 INDIVIDUAL_MARKET = [
     # Format: (HIOS_ID, Name, Pennie, Appr2026, Req2027, Appr2027, Share26, Rationale)
-    ("33871", "Keystone Health Plan East", True, +25.50, +12.00, +12.72, 31.20, "Worsening medical/drug trends"),
-    ("31609", "QCC Insurance Company", True, +18.37, +19.88, +21.30, 18.50, "Worsening medical/drug trends"),
-    ("93909", "Health Partners Plans", True, +11.20, +15.90, +18.35, 9.00, "Risk pool morbidity deterioration"),
-    ("NONE", "Highmark Coverage Advantage", False, +14.48, None, None, 5.51, "Exited PY2027 individual market"),
-    ("86199", "Pennsylvania Health & Wellness (Ambetter)", True, +37.80, +40.90, +35.13, 6.47, "Excessive request trimmed"),
+    (
+        "33871",
+        "Keystone Health Plan East",
+        True,
+        +25.50,
+        +12.00,
+        +12.72,
+        31.20,
+        "Worsening medical/drug trends",
+    ),
+    (
+        "31609",
+        "QCC Insurance Company",
+        True,
+        +18.37,
+        +19.88,
+        +21.30,
+        18.50,
+        "Worsening medical/drug trends",
+    ),
+    (
+        "93909",
+        "Health Partners Plans",
+        True,
+        +11.20,
+        +15.90,
+        +18.35,
+        9.00,
+        "Risk pool morbidity deterioration",
+    ),
+    (
+        "NONE",
+        "Highmark Coverage Advantage",
+        False,
+        +14.48,
+        None,
+        None,
+        5.51,
+        "Exited PY2027 individual market",
+    ),
+    (
+        "86199",
+        "Pennsylvania Health & Wellness (Ambetter)",
+        True,
+        +37.80,
+        +40.90,
+        +35.13,
+        6.47,
+        "Excessive request trimmed",
+    ),
     ("NONE", "UPMC Health Network", True, +20.18, +12.03, +9.70, 8.20, "Downward adjustment"),
     ("NONE", "UPMC Health Plan", True, +24.78, +15.82, +13.48, 2.10, "Downward adjustment"),
-    ("NONE", "Capital Advantage Assurance", True, +14.20, +16.50, +14.80, 4.10, "Trimmed medical trend assumptions"),
-    ("79962", "Highmark Benefits Group", True, +18.37, +21.40, +19.66, 3.80, "Admin margin adjusted"),
+    (
+        "NONE",
+        "Capital Advantage Assurance",
+        True,
+        +14.20,
+        +16.50,
+        +14.80,
+        4.10,
+        "Trimmed medical trend assumptions",
+    ),
+    (
+        "79962",
+        "Highmark Benefits Group",
+        True,
+        +18.37,
+        +21.40,
+        +19.66,
+        3.80,
+        "Admin margin adjusted",
+    ),
     ("22444", "Geisinger Health Plan", True, +9.50, +10.46, +9.20, 3.50, "Actuarial recalculation"),
-    ("NONE", "Highmark Health Insurance Co", True, +12.10, +14.20, +12.80, 2.90, "Trend modifier cap"),
-    ("98517", "Oscar Health Plan of PA", True, +8.10, +15.39, +1.38, 2.10, "Substantial downward reduction"),
-    ("53789", "Keystone Health Plan Central", False, +15.20, +8.20, +6.50, 0.16, "Off-exchange only"),
+    (
+        "NONE",
+        "Highmark Health Insurance Co",
+        True,
+        +12.10,
+        +14.20,
+        +12.80,
+        2.90,
+        "Trend modifier cap",
+    ),
+    (
+        "98517",
+        "Oscar Health Plan of PA",
+        True,
+        +8.10,
+        +15.39,
+        +1.38,
+        2.10,
+        "Substantial downward reduction",
+    ),
+    (
+        "53789",
+        "Keystone Health Plan Central",
+        False,
+        +15.20,
+        +8.20,
+        +6.50,
+        0.16,
+        "Off-exchange only",
+    ),
     ("NEW", "Ambetter Health Solutions", False, None, None, 0.00, 0.00, "Off-exchange expansion"),
 ]
 
@@ -41,15 +130,137 @@ SMALL_GROUP_MARKET = [
 ]
 
 RATING_AREAS = {
-    "1": {"counties": ["Erie", "Crawford", "Mercer", "Venango", "Clarion", "Forest", "Warren", "McKean"], "n": 8, "mix": 12.1, "rank": 6, "thin": 7, "top_term": [("McKean", 24), ("Warren", 22)]},
-    "2": {"counties": ["Elk", "Cameron", "Potter"], "n": 3, "mix": 9.7, "rank": 7, "thin": 0, "top_term": [("Potter", 21)]},
-    "3": {"counties": ["Lackawanna", "Luzerne", "Monroe", "Pike", "Wyoming", "Bradford", "Susquehanna", "Wayne", "Carbondale", "Scranton", "Wilkes-Barre", "Hazleton", "Tobyhanna"], "n": 13, "mix": 14.2, "rank": 4, "thin": 0, "top_term": [("Pike", 25), ("Monroe", 23)]},
-    "4": {"counties": ["Allegheny", "Beaver", "Butler", "Westmoreland", "Lawrence", "Washington", "Fayette", "Greene", "Armstrong", "Indiana"], "n": 10, "mix": 11.8, "rank": 5, "thin": 8, "top_term": [("Fayette", 26), ("Greene", 25)]},
-    "5": {"counties": ["Cambria", "Blair", "Somerset", "Clearfield", "Bedford", "Huntingdon", "Fulton", "Adams", "Lancaster", "York", "Lebanon", "Dauphin", "Perry"], "n": 7, "mix": 9.7, "rank": 7, "thin": 0, "top_term": [("Bedford", 22)]},
-    "6": {"counties": ["Lehigh", "Northampton", "Centre", "Berks", "Carbon", "Monroe", "Luzerne", "Lackawanna", "Wyoming", "Bradford"], "n": 10, "mix": 14.8, "rank": 3, "thin": 0, "top_term": [("Schuylkill", 23)]},
-    "7": {"counties": ["York", "Lancaster", "Berks", "Adams"], "n": 4, "mix": 15.1, "rank": 2, "thin": 0, "top_term": [("Adams", 21)]},
-    "8": {"counties": ["Bucks", "Chester", "Delaware", "Montgomery", "Philadelphia"], "n": 5, "mix": 17.8, "rank": 1, "thin": 0, "top_term": [("Philadelphia", 28), ("Delaware", 24)]},
-    "9": {"counties": ["Dauphin", "Cumberland", "Franklin", "Perry", "Adams", "Lebanon", "York"], "n": 7, "mix": 9.7, "rank": 7, "thin": 0, "top_term": [("Fulton", 20)]},
+    "1": {
+        "counties": [
+            "Erie",
+            "Crawford",
+            "Mercer",
+            "Venango",
+            "Clarion",
+            "Forest",
+            "Warren",
+            "McKean",
+        ],
+        "n": 8,
+        "mix": 12.1,
+        "rank": 6,
+        "thin": 7,
+        "top_term": [("McKean", 24), ("Warren", 22)],
+    },
+    "2": {
+        "counties": ["Elk", "Cameron", "Potter"],
+        "n": 3,
+        "mix": 9.7,
+        "rank": 7,
+        "thin": 0,
+        "top_term": [("Potter", 21)],
+    },
+    "3": {
+        "counties": [
+            "Lackawanna",
+            "Luzerne",
+            "Monroe",
+            "Pike",
+            "Wyoming",
+            "Bradford",
+            "Susquehanna",
+            "Wayne",
+            "Carbondale",
+            "Scranton",
+            "Wilkes-Barre",
+            "Hazleton",
+            "Tobyhanna",
+        ],
+        "n": 13,
+        "mix": 14.2,
+        "rank": 4,
+        "thin": 0,
+        "top_term": [("Pike", 25), ("Monroe", 23)],
+    },
+    "4": {
+        "counties": [
+            "Allegheny",
+            "Beaver",
+            "Butler",
+            "Westmoreland",
+            "Lawrence",
+            "Washington",
+            "Fayette",
+            "Greene",
+            "Armstrong",
+            "Indiana",
+        ],
+        "n": 10,
+        "mix": 11.8,
+        "rank": 5,
+        "thin": 8,
+        "top_term": [("Fayette", 26), ("Greene", 25)],
+    },
+    "5": {
+        "counties": [
+            "Cambria",
+            "Blair",
+            "Somerset",
+            "Clearfield",
+            "Bedford",
+            "Huntingdon",
+            "Fulton",
+            "Adams",
+            "Lancaster",
+            "York",
+            "Lebanon",
+            "Dauphin",
+            "Perry",
+        ],
+        "n": 7,
+        "mix": 9.7,
+        "rank": 7,
+        "thin": 0,
+        "top_term": [("Bedford", 22)],
+    },
+    "6": {
+        "counties": [
+            "Lehigh",
+            "Northampton",
+            "Centre",
+            "Berks",
+            "Carbon",
+            "Monroe",
+            "Luzerne",
+            "Lackawanna",
+            "Wyoming",
+            "Bradford",
+        ],
+        "n": 10,
+        "mix": 14.8,
+        "rank": 3,
+        "thin": 0,
+        "top_term": [("Schuylkill", 23)],
+    },
+    "7": {
+        "counties": ["York", "Lancaster", "Berks", "Adams"],
+        "n": 4,
+        "mix": 15.1,
+        "rank": 2,
+        "thin": 0,
+        "top_term": [("Adams", 21)],
+    },
+    "8": {
+        "counties": ["Bucks", "Chester", "Delaware", "Montgomery", "Philadelphia"],
+        "n": 5,
+        "mix": 17.8,
+        "rank": 1,
+        "thin": 0,
+        "top_term": [("Philadelphia", 28), ("Delaware", 24)],
+    },
+    "9": {
+        "counties": ["Dauphin", "Cumberland", "Franklin", "Perry", "Adams", "Lebanon", "York"],
+        "n": 7,
+        "mix": 9.7,
+        "rank": 7,
+        "thin": 0,
+        "top_term": [("Fulton", 20)],
+    },
 }
 
 # Statewide averages (VERIFIED: PID Sept 18, 2026)
@@ -63,43 +274,52 @@ DENIED_PREMIUMS = 94.7  # Millions
 # HELPERS
 # ──────────────────────────────────────────────────────────────────────────────
 
+
 def pct(x):
     """Format percentage with sign."""
     if x is None:
         return "N/A"
     return f"+{x:.2f}%" if x >= 0 else f"{x:.2f}%"
 
+
 def compound(appr2026, appr2027):
     """Calculate two-year compounded rate."""
     if appr2026 is None or appr2027 is None:
         return None
-    return ((1 + appr2026/100) * (1 + appr2027/100) - 1) * 100
+    return ((1 + appr2026 / 100) * (1 + appr2027 / 100) - 1) * 100
+
 
 def sp(x, d=2):
     """Formatted string with sign."""
     return f"{x:+.{d}f}"
 
+
 # ──────────────────────────────────────────────────────────────────────────────
 # GENERATE HTML
 # ──────────────────────────────────────────────────────────────────────────────
 
+
 def generate_html():
     now = datetime.now().strftime("%Y-%m-%d %H:%M UTC")
-    
+
     # Build individual market table rows
     ind_rows = []
     for hios, name, pennie, appr26, req27, appr27, share, rationale in INDIVIDUAL_MARKET:
         if appr27 is None:
-            row = f'<tr><td>{name}</td><td>{"✓" if pennie else "✗"}</td><td>{pct(appr26)}</td><td>N/A</td><td>Exited</td><td>{sp(appr27 - req27)}' if appr27 is None else f'{sp(0)}'
-            row += f'</td><td>N/A</td><td>{share:.2f}%</td><td>—</td></tr>'
+            row = (
+                f"<tr><td>{name}</td><td>{'✓' if pennie else '✗'}</td><td>{pct(appr26)}</td><td>N/A</td><td>Exited</td><td>{sp(appr27 - req27)}"
+                if appr27 is None
+                else f"{sp(0)}"
+            )
+            row += f"</td><td>N/A</td><td>{share:.2f}%</td><td>—</td></tr>"
             ind_rows.append(row)
             continue
         compounded = compound(appr26, appr27)
         delta = appr27 - req27
         variance = sp(delta)
         comp_str = f"{compounded:+.1f}%" if compounded else "N/A"
-        above_request = '<span style="color:green;font-weight:bold">▲</span>' if delta > 0 else ''
-        row = f'''<tr>
+        above_request = '<span style="color:green;font-weight:bold">▲</span>' if delta > 0 else ""
+        row = f"""<tr>
             <td>{name}</td>
             <td>{"✓" if pennie else "✗"}</td>
             <td>{pct(appr26)}</td>
@@ -109,25 +329,29 @@ def generate_html():
             <td>{comp_str}</td>
             <td>{share:.2f}%</td>
             <td>{rationale}</td>
-        </tr>'''
+        </tr>"""
         ind_rows.append(row)
-    
+
     # Build small group table rows
     sg_rows = []
     for name, req27, appr27, share in SMALL_GROUP_MARKET:
-        row = f'<tr><td>{name}</td><td>{pct(req27)}</td><td><strong>{pct(appr27)}</strong></td><td>{share:.2f}%</td></tr>'
+        row = f"<tr><td>{name}</td><td>{pct(req27)}</td><td><strong>{pct(appr27)}</strong></td><td>{share:.2f}%</td></tr>"
         sg_rows.append(row)
-    
+
     # Build rating area table rows
     ra_rows = []
     for ra_id in sorted(RATING_AREAS.keys()):
         ra = RATING_AREAS[ra_id]
-        counties = ', '.join(ra['counties'][:4]) + ('...' if len(ra['counties']) > 4 else '')
-        terms = ', '.join(f'{c}({pct_val}%)' for c, pct_val in ra['top_term'][:3]) if ra['top_term'] else 'None'
-        row = f'''<tr><td>{ra_id}</td><td>{counties}</td><td>{ra['n']}</td><td>{ra['mix']:.1f}% (#{ra['rank']})</td><td>{ra['thin']} of {ra['n']}</td><td>{terms}</td></tr>'''
+        counties = ", ".join(ra["counties"][:4]) + ("..." if len(ra["counties"]) > 4 else "")
+        terms = (
+            ", ".join(f"{c}({pct_val}%)" for c, pct_val in ra["top_term"][:3])
+            if ra["top_term"]
+            else "None"
+        )
+        row = f"""<tr><td>{ra_id}</td><td>{counties}</td><td>{ra["n"]}</td><td>{ra["mix"]:.1f}% (#{ra["rank"]})</td><td>{ra["thin"]} of {ra["n"]}</td><td>{terms}</td></tr>"""
         ra_rows.append(row)
-    
-    html = f'''<!DOCTYPE html>
+
+    html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -216,7 +440,7 @@ def generate_html():
                         </tr>
                     </thead>
                     <tbody>
-                        {''.join(ind_rows)}
+                        {"".join(ind_rows)}
                     </tbody>
                 </table>
             </div>
@@ -240,7 +464,7 @@ def generate_html():
                         </tr>
                     </thead>
                     <tbody>
-                        {''.join(sg_rows)}
+                        {"".join(sg_rows)}
                     </tbody>
                 </table>
             </div>
@@ -262,7 +486,7 @@ def generate_html():
                         </tr>
                     </thead>
                     <tbody>
-                        {''.join(ra_rows)}
+                        {"".join(ra_rows)}
                     </tbody>
                 </table>
             </div>
@@ -311,15 +535,17 @@ def generate_html():
         </footer>
     </div>
 </body>
-</html>'''
-    
+</html>"""
+
     return html
+
 
 def main():
     html = generate_html()
     output_path = Path("pa_aca_briefing_py2027_final.html")
     output_path.write_text(html, encoding="utf-8")
     print(f"✅ Generated corrected briefing: {output_path} ({len(html)} bytes)")
+
 
 if __name__ == "__main__":
     main()

@@ -1,6 +1,4 @@
-import re
-
-with open('src/App.jsx', 'r') as f:
+with open("src/App.jsx") as f:
     content = f.read()
 
 # Add your code improvements or resilience fixes here if needed, keeping code functional.

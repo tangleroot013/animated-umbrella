@@ -9,9 +9,9 @@ import json
 import os
 import sys
 import tempfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from pydantic import BaseModel, Field, computed_field
 
@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field, computed_field
 # ──────────────────────────────────────────────────────────────────────────────
 # HELPER: Atomic JSON Write
 # ──────────────────────────────────────────────────────────────────────────────
-def atomic_write_json(filepath: Path, data: Dict[str, Any]) -> None:
+def atomic_write_json(filepath: Path, data: dict[str, Any]) -> None:
     """Write atomically via temp file + rename."""
     filepath.parent.mkdir(parents=True, exist_ok=True)
     fd, temp_path = tempfile.mkstemp(dir=str(filepath.parent), text=True)
@@ -39,6 +39,7 @@ def atomic_write_json(filepath: Path, data: Dict[str, Any]) -> None:
 # ──────────────────────────────────────────────────────────────────────────────
 class ProvenanceEntry(BaseModel):
     """Provenance entry with immutably-bound SHA-256 hash."""
+
     name: str
     url: str
     file_path: Path
@@ -57,22 +58,23 @@ class ProvenanceEntry(BaseModel):
     @property
     def timestamp_utc(self) -> str:
         """Auto-generated timestamp."""
-        return datetime.now(timezone.utc).isoformat()
+        return datetime.now(UTC).isoformat()
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Convert to serializable dict."""
         return self.model_dump(mode="json")
 
 
 class ProvenanceTracker(BaseModel):
     """Collects and persists provenance entries."""
-    entries: List[ProvenanceEntry] = Field(default_factory=list)
+
+    entries: list[ProvenanceEntry] = Field(default_factory=list)
     output_dir: Path = Path("./data/provenance")
 
     def record(self, entry: ProvenanceEntry) -> ProvenanceEntry:
         """Append entry and persist daily log."""
         self.entries.append(entry)
-        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        today = datetime.now(UTC).strftime("%Y-%m-%d")
         log_file = self.output_dir / f"provenance_{today}.json"
         log_file.parent.mkdir(parents=True, exist_ok=True)
         atomic_write_json(log_file, {"entries": [e.to_dict() for e in self.entries]})
@@ -80,7 +82,7 @@ class ProvenanceTracker(BaseModel):
 
     def load_existing(self) -> None:
         """Load prior entries from today's log if exists."""
-        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        today = datetime.now(UTC).strftime("%Y-%m-%d")
         log_file = self.output_dir / f"provenance_{today}.json"
         if log_file.exists():
             try:
@@ -97,15 +99,15 @@ class ProvenanceTracker(BaseModel):
 # HANDOVER JSON GENERATOR
 # ──────────────────────────────────────────────────────────────────────────────
 def generate_handover(
-    critical_issue: Dict[str, Any],
-    completed_work: Dict[str, Any],
-    next_actions: List[Dict[str, Any]],
-    file_inventory: Dict[str, Any],
-) -> Dict[str, Any]:
+    critical_issue: dict[str, Any],
+    completed_work: dict[str, Any],
+    next_actions: list[dict[str, Any]],
+    file_inventory: dict[str, Any],
+) -> dict[str, Any]:
     """Construct HANDOVER structure."""
     return {
         "handover_version": "2.1",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "project": "PA Health Insurance Audit PY2027",
         "status": "OPERATIONAL",
         "critical_issue": critical_issue,

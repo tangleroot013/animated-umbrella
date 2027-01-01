@@ -323,7 +323,7 @@ URL: https://www.legis.state.pa.us/cfdocs/billinfo/billinfo.cfm?sYear=2023&sInd=
     "access_date": "2026-10-09",
     "file_hash_sha256": "<computed hash>",
     "tier": "VERIFIED",
-    "extraction_notes": "Requested rate + approval summary extracted"
+    "extraction_notes": "Requested rate + approval summary extracted",
 }
 ```
 
@@ -751,23 +751,23 @@ No enrollee-level data. Aggregates only. Advocacy templates use placeholders, ne
 ```python
 # /src/verification_log_2026-10-09.json
 {
-  "verification_run_id": "VER-2026-10-09-1752-PA-HEALTH",
-  "timestamp_utc": "2026-10-09T17:52:00Z",
-  "verifier": "Lumo Assistant + web_search tool",
-  "sources_checked": 8,
-  "passed": 1,
-  "failed": 8,
-  "pending": 0,
-  "methodology": {
-    "primary_sources": [
-      "legiscan.com/PA",
-      "palegis.us",
-      "pa.gov/agencies/insurance",
-      "justia.com/law/pennsylvania"
-    ],
-    "cross_reference_required": True,
-    "minimum_source_count": 2
-  }
+    "verification_run_id": "VER-2026-10-09-1752-PA-HEALTH",
+    "timestamp_utc": "2026-10-09T17:52:00Z",
+    "verifier": "Lumo Assistant + web_search tool",
+    "sources_checked": 8,
+    "passed": 1,
+    "failed": 8,
+    "pending": 0,
+    "methodology": {
+        "primary_sources": [
+            "legiscan.com/PA",
+            "palegis.us",
+            "pa.gov/agencies/insurance",
+            "justia.com/law/pennsylvania",
+        ],
+        "cross_reference_required": True,
+        "minimum_source_count": 2,
+    },
 }
 ```
 
@@ -946,29 +946,30 @@ from datetime import datetime, timezone
 from pathlib import Path
 import argparse
 
+
 class ProvenanceTracker:
     """Track source files with cryptographic hashes for audit trail."""
-    
+
     def __init__(self, output_dir: str = "./data/provenance"):
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.log_file = self.output_dir / f"provenance_{datetime.now().strftime('%Y-%m-%d')}.json"
         self.entries = []
-        
+
         # Load existing entries if present (for cumulative logs)
         if self.log_file.exists():
-            with open(self.log_file, 'r') as f:
+            with open(self.log_file, "r") as f:
                 existing = json.load(f)
-                self.entries = existing.get('entries', [])
-    
+                self.entries = existing.get("entries", [])
+
     def compute_hash(self, filepath: Path) -> str:
         """Compute SHA-256 hash of file."""
         sha256 = hashlib.sha256()
-        with open(filepath, 'rb') as f:
-            for chunk in iter(lambda: f.read(8192), b''):
+        with open(filepath, "rb") as f:
+            for chunk in iter(lambda: f.read(8192), b""):
                 sha256.update(chunk)
         return sha256.hexdigest()
-    
+
     def check_url(self, url: str) -> tuple:
         """Verify URL accessibility and record status code."""
         try:
@@ -976,13 +977,14 @@ class ProvenanceTracker:
             return (response.status_code == 200, response.status_code)
         except requests.RequestException as e:
             return (False, str(e))
-    
-    def add_entry(self, source_name: str, url: str, filepath: Path, 
-                  tier: str, notes: str = "") -> dict:
+
+    def add_entry(
+        self, source_name: str, url: str, filepath: Path, tier: str, notes: str = ""
+    ) -> dict:
         """Add provenance entry."""
         accessible, detail = self.check_url(url)
         file_hash = self.compute_hash(filepath) if filepath.exists() else None
-        
+
         entry = {
             "source_name": source_name,
             "url": url,
@@ -992,32 +994,32 @@ class ProvenanceTracker:
             "sha256_hash": file_hash,
             "tier": tier.upper(),
             "notes": notes,
-            "recorded_at_utc": datetime.now(timezone.utc).isoformat()
+            "recorded_at_utc": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         self.entries.append(entry)
         return entry
-    
+
     def save_log(self):
         """Write provenance log to disk."""
         log_data = {
             "generated_at_utc": datetime.now(timezone.utc).isoformat(),
             "total_entries": len(self.entries),
-            "verified_count": sum(1 for e in self.entries if e['tier'] == 'VERIFIED'),
-            "unverified_count": sum(1 for e in self.entries if e['tier'] == 'UNVERIFIED'),
-            "not_found_count": sum(1 for e in self.entries if e['tier'] == 'NOT_FOUND'),
-            "entries": self.entries
+            "verified_count": sum(1 for e in self.entries if e["tier"] == "VERIFIED"),
+            "unverified_count": sum(1 for e in self.entries if e["tier"] == "UNVERIFIED"),
+            "not_found_count": sum(1 for e in self.entries if e["tier"] == "NOT_FOUND"),
+            "entries": self.entries,
         }
-        
-        with open(self.log_file, 'w') as f:
+
+        with open(self.log_file, "w") as f:
             json.dump(log_data, f, indent=2)
-        
+
         return self.log_file
-    
+
     def validate_tier(self, entry: dict) -> bool:
         """Ensure VERIFIED entries have both hash and URL."""
-        if entry['tier'] == 'VERIFIED':
-            return entry['sha256_hash'] is not None and entry['accessible']
+        if entry["tier"] == "VERIFIED":
+            return entry["sha256_hash"] is not None and entry["accessible"]
         return True  # Lower tiers don't require hash
 
 
@@ -1027,16 +1029,20 @@ if __name__ == "__main__":
     parser.add_argument("--url", required=True, help="Source URL")
     parser.add_argument("--file", required=True, help="Downloaded file path")
     parser.add_argument("--name", required=True, help="Source name/description")
-    parser.add_argument("--tier", choices=["VERIFIED", "UNVERIFIED", "NOT_FOUND"], 
-                       default="UNVERIFIED", help="Verification tier")
+    parser.add_argument(
+        "--tier",
+        choices=["VERIFIED", "UNVERIFIED", "NOT_FOUND"],
+        default="UNVERIFIED",
+        help="Verification tier",
+    )
     parser.add_argument("--notes", default="", help="Additional notes")
-    
+
     args = parser.parse_args()
-    
+
     tracker = ProvenanceTracker()
     entry = tracker.add_entry(args.name, args.url, Path(args.file), args.tier, args.notes)
     tracker.save_log()
-    
+
     print(f"\n✓ Entry recorded:")
     print(f"  Source: {entry['source_name']}")
     print(f"  Tier: {entry['tier']}")
@@ -1067,118 +1073,139 @@ from typing import List, Dict
 
 # Known-failed citations from Appendix Part 1
 FAILED_CITATIONS = {
-    "SB 1071", "SB1071", "Act 252-2023", "§ 28-725", "§ 29-8719",
-    "Bulletin #23-04", "Notice 2023-04", "Insurance Code 28-725",
-    "Insurance Code 29-8719", "coinsurance cap PA", "pharmacy deductible cap PA"
+    "SB 1071",
+    "SB1071",
+    "Act 252-2023",
+    "§ 28-725",
+    "§ 29-8719",
+    "Bulletin #23-04",
+    "Notice 2023-04",
+    "Insurance Code 28-725",
+    "Insurance Code 29-8719",
+    "coinsurance cap PA",
+    "pharmacy deductible cap PA",
 }
 
 # Verified citations (allowed in templates)
 VERIFIED_CITATIONS = {
-    "Act 146", "Act 146 of 2022", "SB 225", "Article XXI",
-    "No Surprises Act", "40 P.S. § 991.2101", "40 P.S. § 991.2193",
-    "CAA 2021", "Division BB", "Title I"
+    "Act 146",
+    "Act 146 of 2022",
+    "SB 225",
+    "Article XXI",
+    "No Surprises Act",
+    "40 P.S. § 991.2101",
+    "40 P.S. § 991.2193",
+    "CAA 2021",
+    "Division BB",
+    "Title I",
 }
+
 
 class CitationScanner:
     """Scan deliverables for citation violations."""
-    
+
     def __init__(self):
         self.violations = []
         self.warnings = []
-    
+
     def scan_text(self, text: str, source_name: str) -> List[dict]:
         """Check text for citation issues."""
         text_lower = text.lower()
-        
+
         # Check for failed citations
         for failed in FAILED_CITATIONS:
             if failed.lower() in text_lower:
-                self.violations.append({
-                    "source": source_name,
-                    "issue": "failed_citation",
-                    "citation": failed,
-                    "message": f"'{failed}' is a FAILED citation. Remove immediately.",
-                    "severity": "critical"
-                })
-        
+                self.violations.append(
+                    {
+                        "source": source_name,
+                        "issue": "failed_citation",
+                        "citation": failed,
+                        "message": f"'{failed}' is a FAILED citation. Remove immediately.",
+                        "severity": "critical",
+                    }
+                )
+
         # Check for unverified claims without brackets
         unverified_patterns = [
-            r'\bcoinsurance\s+cap\b',
-            r'\bpharmacy\s+deductible\s+cap\b',
-            r'\bpenalty\s+(amount|fine)\b',
-            r'\bPA\s+specific\s+IDR\b'
+            r"\bcoinsurance\s+cap\b",
+            r"\bpharmacy\s+deductible\s+cap\b",
+            r"\bpenalty\s+(amount|fine)\b",
+            r"\bPA\s+specific\s+IDR\b",
         ]
-        
+
         for pattern in unverified_patterns:
             matches = re.findall(pattern, text, re.IGNORECASE)
             if matches:
                 # Check if properly bracketed
-                if '[' not in text or ']' not in text:
-                    self.warnings.append({
-                        "source": source_name,
-                        "issue": "missing_brackets",
-                        "pattern": pattern,
-                        "matches": matches,
-                        "message": "Unverified claims should be bracketed per verification convention."
-                    })
-    
+                if "[" not in text or "]" not in text:
+                    self.warnings.append(
+                        {
+                            "source": source_name,
+                            "issue": "missing_brackets",
+                            "pattern": pattern,
+                            "matches": matches,
+                            "message": "Unverified claims should be bracketed per verification convention.",
+                        }
+                    )
+
     def scan_directory(self, directory: str) -> dict:
         """Scan entire directory for citation issues."""
         results = {"violations": [], "warnings": []}
-        
+
         for filepath in Path(directory).rglob("*"):
-            if filepath.suffix in ['.md', '.txt', '.py', '.html']:
+            if filepath.suffix in [".md", ".txt", ".py", ".html"]:
                 try:
-                    content = filepath.read_text(errors='ignore')
+                    content = filepath.read_text(errors="ignore")
                     self.scan_text(content, str(filepath))
                 except Exception as e:
                     results["errors"].append({"file": str(filepath), "error": str(e)})
-        
+
         results["violations"] = self.violations
         results["warnings"] = self.warnings
         results["scan_complete"] = True
         return results
-    
+
     def print_report(self):
         """Output formatted report."""
         print("\n=== CITATION TRIAGE REPORT ===\n")
-        
+
         if self.violations:
             print("❌ CRITICAL VIOLATIONS (must fix before publication):")
             for v in self.violations:
                 print(f"   {v['source']}: {v['message']}")
             print()
-        
+
         if self.warnings:
             print("⚠️  WARNINGS (review recommended):")
             for w in self.warnings:
                 print(f"   {w['source']}: {w['message']}")
             print()
-        
+
         if not self.violations and not self.warnings:
             print("✅ No citation violations detected.\n")
-        
+
         return len(self.violations) == 0
 
 
 # Command-line interface
 if __name__ == "__main__":
     scanner = CitationScanner()
-    
+
     import sys
+
     if len(sys.argv) > 1:
         target = sys.argv[1]
         if Path(target).is_file():
-            content = Path(target).read_text(errors='ignore')
+            content = Path(target).read_text(errors="ignore")
             scanner.scan_text(content, target)
         elif Path(target).is_dir():
             scanner.scan_directory(target)
     else:
         print("Usage: python citation_triage.py <file_or_directory>")
         sys.exit(1)
-    
+
     scanner.print_report()
-    
+
     if scanner.violations:
         sys.exit(1)  # Exit with error code for CI/CD pipelines
     sys.exit(0)
@@ -1461,12 +1488,14 @@ from pathlib import Path
 METRIC_THRESHOLDS = {
     "pennie_enrollment_change_pct": 10.0,
     "cms_idr_initiations_change_pct": 30.0,
-    "pid_consumer_complaints_change_pct": 25.0
+    "pid_consumer_complaints_change_pct": 25.0,
 }
+
 
 def load_json(path: str) -> dict:
     with open(path) as f:
         return json.load(f)
+
 
 def check_threshold(metric: str, change_pct: float) -> bool:
     """Return True if change exceeds threshold."""
@@ -1475,49 +1504,57 @@ def check_threshold(metric: str, change_pct: float) -> bool:
         return False
     return abs(change_pct) > threshold
 
+
 def generate_alerts(current: dict, previous: dict) -> list:
     """Generate alert list for violations."""
     alerts = []
-    
+
     metrics = current.get("metrics_comparison", {})
-    
+
     for key, value in metrics.items():
         if isinstance(value, dict) and "change_pct" in value:
             change = value["change_pct"]
             if check_threshold(key, change):
-                alerts.append({
-                    "metric": key,
-                    "change_pct": change,
-                    "threshold": METRIC_THRESHOLDS[key],
-                    "direction": "increase" if change > 0 else "decrease"
-                })
-    
+                alerts.append(
+                    {
+                        "metric": key,
+                        "change_pct": change,
+                        "threshold": METRIC_THRESHOLDS[key],
+                        "direction": "increase" if change > 0 else "decrease",
+                    }
+                )
+
     # Check overall status
     if current.get("overall_status") == "CRITICAL":
-        alerts.append({
-            "metric": "system_status",
-            "reason": "Overall audit status critical",
-            "severity": "high"
-        })
-    
+        alerts.append(
+            {
+                "metric": "system_status",
+                "reason": "Overall audit status critical",
+                "severity": "high",
+            }
+        )
+
     return alerts
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--current", required=True)
     parser.add_argument("--previous", required=True)
-    
+
     args = parser.parse_args()
-    
+
     current = load_json(args.current)
     previous = load_json(args.previous)
-    
+
     alerts = generate_alerts(current, previous)
-    
+
     if alerts:
         print(f"\n🚨 {len(alerts)} ALERT(S) TRIGGERED:\n")
         for a in alerts:
-            print(f"  • {a['metric']}: {a.get('change_pct', 'N/A')}% ({a.get('direction', 'flagged')})")
+            print(
+                f"  • {a['metric']}: {a.get('change_pct', 'N/A')}% ({a.get('direction', 'flagged')})"
+            )
     else:
         print("\n✅ No threshold violations detected.\n")
 ```
@@ -1822,6 +1859,7 @@ from enum import Enum
 
 class OverallStatus(Enum):
     """Audit status severity levels."""
+
     STABLE = "STABLE"
     WARNING = "WARNING"
     CRITICAL = "CRITICAL"
@@ -1829,12 +1867,13 @@ class OverallStatus(Enum):
 
 class SourceAccessibility(BaseModel):
     """Track availability of primary data sources."""
+
     pid_rate_filings: Literal["OK", "DOWN", "PARTIAL"]
     pennie_portal: Literal["OK", "DOWN", "PARTIAL"]
     cms_idr_reports: Literal["OK", "DOWN", "PARTIAL"]
     pid_notices: Literal["OK", "DOWN", "PARTIAL"]
-    
-    @validator('*')
+
+    @validator("*")
     def validate_source_status(cls, v):
         if v not in ["OK", "DOWN", "PARTIAL"]:
             raise ValueError(f"Invalid source status: {v}")
@@ -1843,26 +1882,28 @@ class SourceAccessibility(BaseModel):
 
 class MetricChange(BaseModel):
     """Single metric comparison between months."""
+
     previous: Optional[float] = Field(None, description="Previous month value")
     current: Optional[float] = Field(None, description="Current month value")
     change_pct: Optional[float] = Field(None, ge=-100, le=1000)
-    
-    @validator('change_pct')
+
+    @validator("change_pct")
     def validate_change_calculation(cls, v, values):
-        if v is not None and (values.get('previous') is None or values.get('previous') == 0):
+        if v is not None and (values.get("previous") is None or values.get("previous") == 0):
             raise ValueError("Cannot calculate percentage change from zero or null previous value")
         return v
 
 
 class FlagRaised(BaseModel):
     """Individual threshold breach record."""
+
     metric: str
     reason: str
     severity: Literal["low", "medium", "high", "critical"]
     threshold_exceeded: Optional[float] = None
     actual_value: Optional[float] = None
-    
-    @validator('severity')
+
+    @validator("severity")
     def validate_severity(cls, v):
         if v not in ["low", "medium", "high", "critical"]:
             raise ValueError(f"Invalid severity: {v}")
@@ -1871,14 +1912,15 @@ class FlagRaised(BaseModel):
 
 class LegislativeContext(BaseModel):
     """Bill status tracking."""
+
     bill_number: str
     status: str
     last_action_date: Optional[str] = None
     description: Optional[str] = None
-    
-    @validator('bill_number')
+
+    @validator("bill_number")
     def validate_bill_format(cls, v):
-        if not v.startswith(('HB', 'SB')):
+        if not v.startswith(("HB", "SB")):
             raise ValueError(f"Invalid bill number format: {v}")
         return v
 
@@ -1886,14 +1928,14 @@ class LegislativeContext(BaseModel):
 class AuditReport(BaseModel):
     """
     Complete audit report schema with validation.
-    
+
     Usage:
         report = AuditReport(**json_data)
         report.dict()  # Safe dictionary
         report.json()  # Validated JSON string
     """
-    
-    audit_date: str = Field(..., pattern=r'^\d{4}-\d{2}-\d{2}$')
+
+    audit_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
     comparison_period: str
     overall_status: OverallStatus
     source_accessibility: SourceAccessibility
@@ -1905,58 +1947,64 @@ class AuditReport(BaseModel):
     legislative_context: Optional[Dict[str, LegislativeContext]] = None
     prediction_next_month: Optional[Dict[str, float]] = None
     generated_by: str = Field(default="PA Health Audit System v1.0")
-    provenance_hash: Optional[str] = Field(None, pattern=r'^[a-f0-9]{64}$')
-    
-    @validator('audit_date')
+    provenance_hash: Optional[str] = Field(None, pattern=r"^[a-f0-9]{64}$")
+
+    @validator("audit_date")
     def validate_date_format(cls, v):
         try:
-            datetime.strptime(v, '%Y-%m-%d')
+            datetime.strptime(v, "%Y-%m-%d")
         except ValueError:
             raise ValueError(f"Invalid date format: {v}. Use YYYY-MM-DD")
         return v
-    
-    @validator('flags_raised')
+
+    @validator("flags_raised")
     def validate_flags_match_metrics(cls, v, values):
-        if 'metrics_comparison' in values:
+        if "metrics_comparison" in values:
             flagged_metrics = {f.metric for f in v}
-            available_metrics = set(values['metrics_comparison'].keys())
+            available_metrics = set(values["metrics_comparison"].keys())
             unknown = flagged_metrics - available_metrics
             if unknown:
                 raise ValueError(f"Flags reference non-existent metrics: {unknown}")
         return v
-    
-    @validator('new_citations_detected')
+
+    @validator("new_citations_detected")
     def validate_citations_allowed(cls, v):
         """Ensure no failed citations slip into report."""
         FAILED_CITATIONS = {
-            "SB 1071", "Act 252-2023", "§ 28-725", "§ 29-8719",
-            "Bulletin #23-04", "coinsurance cap", "pharmacy deductible cap"
+            "SB 1071",
+            "Act 252-2023",
+            "§ 28-725",
+            "§ 29-8719",
+            "Bulletin #23-04",
+            "coinsurance cap",
+            "pharmacy deductible cap",
         }
         for citation in v:
             if any(fc in citation for fc in FAILED_CITATIONS):
                 raise ValueError(f"Failed citation detected: {citation}")
         return v
-    
+
     def to_safe_dict(self) -> Dict:
         """Return dict with enums converted to strings."""
         d = self.dict()
-        d['overall_status'] = self.overall_status.value
+        d["overall_status"] = self.overall_status.value
         return d
 
 
 class AlertPayload(BaseModel):
     """Webhook payload for Slack/email notifications."""
+
     alert_type: Literal["WARNING", "CRITICAL"]
     timestamp: str
     overall_status: str
     flags_summary: List[str]
     dashboard_url: str
     action_required: bool
-    
-    @validator('timestamp')
+
+    @validator("timestamp")
     def validate_iso_timestamp(cls, v):
         try:
-            datetime.fromisoformat(v.replace('Z', '+00:00'))
+            datetime.fromisoformat(v.replace("Z", "+00:00"))
         except ValueError:
             raise ValueError("Must be ISO 8601 format")
         return v
@@ -1965,7 +2013,7 @@ class AlertPayload(BaseModel):
 # Test the schema
 if __name__ == "__main__":
     from pydantic import ValidationError
-    
+
     sample_data = {
         "audit_date": "2026-10-09",
         "comparison_period": "Previous: September 2026 | Current: October 2026",
@@ -1974,19 +2022,23 @@ if __name__ == "__main__":
             "pid_rate_filings": "OK",
             "pennie_portal": "OK",
             "cms_idr_reports": "OK",
-            "pid_notices": "OK"
+            "pid_notices": "OK",
         },
         "metrics_comparison": {
             "pennie_enrollment": {"previous": 85000, "current": 85000, "change_pct": 0.0},
-            "pid_consumer_complaints": {"previous": 120, "current": 145, "change_pct": 20.8}
+            "pid_consumer_complaints": {"previous": 120, "current": 145, "change_pct": 20.8},
         },
         "flags_raised": [
-            {"metric": "pid_consumer_complaints", "reason": "Exceeds threshold", "severity": "medium"}
+            {
+                "metric": "pid_consumer_complaints",
+                "reason": "Exceeds threshold",
+                "severity": "medium",
+            }
         ],
         "action_items": [],
-        "notes_for_next_audit": []
+        "notes_for_next_audit": [],
     }
-    
+
     try:
         report = AuditReport(**sample_data)
         print("✓ Schema validation passed")
@@ -2432,15 +2484,19 @@ Given the October 2026 report:
 
 ```python
 report = {
-  "overall_status": "WARNING",
-  "flags_raised": [
-    {"metric": "pid_consumer_complaints", "reason": "20.8% increase exceeds 10% threshold", "severity": "medium"}
-  ],
-  "metrics_comparison": {
-    "pennie_enrollment": {"previous": 85000, "current": 85000, "change_pct": 0.0},
-    "cms_idr_initiations": {"previous": 318559, "current": 287520, "change_pct": -9.7},
-    "pid_consumer_complaints": {"previous": 120, "current": 145, "change_pct": 20.8}
-  }
+    "overall_status": "WARNING",
+    "flags_raised": [
+        {
+            "metric": "pid_consumer_complaints",
+            "reason": "20.8% increase exceeds 10% threshold",
+            "severity": "medium",
+        }
+    ],
+    "metrics_comparison": {
+        "pennie_enrollment": {"previous": 85000, "current": 85000, "change_pct": 0.0},
+        "cms_idr_initiations": {"previous": 318559, "current": 287520, "change_pct": -9.7},
+        "pid_consumer_complaints": {"previous": 120, "current": 145, "change_pct": 20.8},
+    },
 }
 
 engine = NarrativeEngine()
@@ -2549,6 +2605,7 @@ Output:
 """
 flask_api.py — exposes validated audit reports over HTTP
 """
+
 from flask import Flask, jsonify, request
 from schemas import AuditReport
 from pipeline import AuditPipeline
@@ -2556,7 +2613,8 @@ from pipeline import AuditPipeline
 app = Flask(__name__)
 pipeline = AuditPipeline()
 
-@app.route('/api/v1/audit', methods=['GET'])
+
+@app.route("/api/v1/audit", methods=["GET"])
 def get_latest_audit():
     """Return the most recent audit report as JSON."""
     try:
@@ -2565,14 +2623,16 @@ def get_latest_audit():
     except Exception as e:
         return jsonify({"error": str(e)}, status=500)
 
-@app.route('/api/v1/audit/<string:month>', methods=['GET'])
+
+@app.route("/api/v1/audit/<string:month>", methods=["GET"])
 def get_audit_by_month(month: str):
     """Retrieve specific month's report."""
     # Implementation would query database
     pass  # Placeholder
 
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=int(os.getenv('PORT', 5000)))
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.getenv("PORT", 5000)))
 ```
 
 ---
@@ -2754,59 +2814,60 @@ FORECASTING MODULE
 Uses scipy/statsmodels to predict November complaint volume based on October spike.
 Assumes linear trend with seasonal adjustment for Open Enrollment effect.
 """
+
 import pandas as pd
 import numpy as np
 from scipy.stats import linregress
 from datetime import datetime, timedelta
 
+
 class Forecaster:
     """
     Simple time-series forecasting using prior months.
     """
-    
+
     def __init__(self):
         self.monthly_data = []  # Stores past complaint counts
-    
+
     def add_month(self, count: int, month: str):
         """Append new data point."""
-        self.monthly_data.append({
-            "month": month,
-            "complaints": count
-        })
-    
+        self.monthly_data.append({"month": month, "complaints": count})
+
     def train_model(self) -> Dict[str, Any]:
         """Build simple model and predict next month."""
         df = pd.DataFrame(self.monthly_data)
-        df['month'] = pd.to_datetime(df['month'])
-        df.set_index('month', inplace=True)
-        
+        df["month"] = pd.to_datetime(df["month"])
+        df.set_index("month", inplace=True)
+
         # Fit linear regression
-        x = df.index.to_series().map(lambda d: (d.year - df.index.min().year) * 12 + (d.month - df.index.min().month))
-        y = df['complaints']
-        
+        x = df.index.to_series().map(
+            lambda d: (d.year - df.index.min().year) * 12 + (d.month - df.index.min().month)
+        )
+        y = df["complaints"]
+
         slope, intercept, r_value, p_value, std_err = linregress(x, y).result
-        
+
         # Seasonal adjustment heuristic for Open Enrollment (Nov)
         if df.index.max().month == 10:  # October is current
             seasonal_factor = 1.2  # Expect higher Nov due to enrollment
         else:
             seasonal_factor = 1.0
-        
+
         # Predict November
         nov_x = (df.index.max().year - df.index.min().year) * 12 + (11 - df.index.min().month)
         predicted = intercept + slope * nov_x * seasonal_factor
-        
+
         return {
             "model": {
                 "slope": slope,
                 "intercept": intercept,
                 "r_squared": r_value**2,
                 "predicted_nov_complaints": round(predicted),
-                "confidence_interval": self._calculate_confidence(y, x, predicted)
+                "confidence_interval": self._calculate_confidence(y, x, predicted),
             },
-            "historical_trend": self._plot_trend_chart_data()
+            "historical_trend": self._plot_trend_chart_data(),
         }
-    
+
     def _calculate_confidence(self, y, x, pred):
         """Simple 95% CI approximation for small samples."""
         n = len(y)
@@ -2814,28 +2875,30 @@ class Forecaster:
         std_err = np.std(y, ddof=1) / np.sqrt(n)
         ci = 1.96 * std_err
         return f"{round(pred - ci, 0)} – {round(pred + ci, 0)}"
-    
+
     def _plot_trend_chart_data(self) -> dict:
         """Returns data for frontend chart.js."""
         df = pd.DataFrame(self.monthly_data)
-        df['month'] = pd.to_datetime(df['month'])
-        df = df.sort_values('month')
-        
+        df["month"] = pd.to_datetime(df["month"])
+        df = df.sort_values("month")
+
         return {
-            "labels": [d.strftime('%b %Y') for d in df['month']],
-            "complaints": df['complaints'].tolist(),
-            "trend_line": self._linear_trend_points(df)
+            "labels": [d.strftime("%b %Y") for d in df["month"]],
+            "complaints": df["complaints"].tolist(),
+            "trend_line": self._linear_trend_points(df),
         }
-    
+
     def _linear_trend_points(self, df: pd.DataFrame) -> List[Dict[str, float]]:
         """Generate points for line chart overlay."""
-        x = df.index.map(lambda d: (d.year - df.index.min().year)*12 + (d.month - df.index.min().month))
-        y = df['complaints'].values
-        
+        x = df.index.map(
+            lambda d: (d.year - df.index.min().year) * 12 + (d.month - df.index.min().month)
+        )
+        y = df["complaints"].values
+
         # Linear fit points spaced evenly across x-axis
         xs = np.linspace(min(x), max(x), 20)
         ys = [self._predict(y, x_val) for x_val in xs]
-        return [{'x': int(x_val), 'y': round(y_val)} for x_val, y_val in zip(xs, ys)]
+        return [{"x": int(x_val), "y": round(y_val)} for x_val, y_val in zip(xs, ys)]
 ```
 
 ---

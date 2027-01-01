@@ -3,7 +3,6 @@
 
 import argparse
 import csv
-import json
 import sys
 
 # Approved 2027 Pennsylvania individual-market carrier rates, in percent.
@@ -40,9 +39,7 @@ def load_carriers(path):
         rows = list(csv.DictReader(f))
     required = {"carrier", "requested_pct", "approved_pct"}
     if not rows or not required.issubset(rows[0]):
-        raise ValueError(
-            "CSV must have headers: carrier,requested_pct,approved_pct"
-        )
+        raise ValueError("CSV must have headers: carrier,requested_pct,approved_pct")
     return [
         {
             "carrier": row["carrier"],
@@ -55,16 +52,22 @@ def load_carriers(path):
 
 def summary(rows):
     print("Pennsylvania ACA 2027 — approved statewide weighted averages")
-    print(f"Individual market: {STATEWIDE['individual_approved_weighted_pct']:.2f}% "
-          f"(requested {STATEWIDE['individual_requested_weighted_pct']:.2f}%)")
-    print(f"Small group market: {STATEWIDE['small_group_approved_weighted_pct']:.2f}% "
-          f"(requested {STATEWIDE['small_group_requested_weighted_pct']:.2f}%)")
+    print(
+        f"Individual market: {STATEWIDE['individual_approved_weighted_pct']:.2f}% "
+        f"(requested {STATEWIDE['individual_requested_weighted_pct']:.2f}%)"
+    )
+    print(
+        f"Small group market: {STATEWIDE['small_group_approved_weighted_pct']:.2f}% "
+        f"(requested {STATEWIDE['small_group_requested_weighted_pct']:.2f}%)"
+    )
     print(f"\nIndividual-market carrier records: {len(rows)}")
     print("Carrier | Requested | Approved | Change vs request")
     for row in rows:
         delta = row["approved_pct"] - row["requested_pct"]
-        print(f"{row['carrier']} | {row['requested_pct']:.1f}% | "
-              f"{row['approved_pct']:.1f}% | {delta:+.1f} pp")
+        print(
+            f"{row['carrier']} | {row['requested_pct']:.1f}% | "
+            f"{row['approved_pct']:.1f}% | {delta:+.1f} pp"
+        )
 
 
 def carriers(rows, minimum):
@@ -76,8 +79,10 @@ def carriers(rows, minimum):
     print("Carrier | Requested | Approved | Change vs request")
     for row in selected:
         delta = row["approved_pct"] - row["requested_pct"]
-        print(f"{row['carrier']} | {row['requested_pct']:.1f}% | "
-              f"{row['approved_pct']:.1f}% | {delta:+.1f} pp")
+        print(
+            f"{row['carrier']} | {row['requested_pct']:.1f}% | "
+            f"{row['approved_pct']:.1f}% | {delta:+.1f} pp"
+        )
 
 
 def compound(base, rates):
@@ -112,12 +117,14 @@ def main():
 
     sub.add_parser("summary", help="Show statewide figures and carrier rates")
     p = sub.add_parser("carriers", help="Filter carriers by approved rate")
-    p.add_argument("--min-approved", type=float, default=0.0,
-                   help="Minimum approved increase, percent")
+    p.add_argument(
+        "--min-approved", type=float, default=0.0, help="Minimum approved increase, percent"
+    )
     p = sub.add_parser("compound", help="Project compounded premium changes")
     p.add_argument("--base", type=float, required=True, help="Starting monthly premium")
-    p.add_argument("--rates", type=float, nargs="+", required=True,
-                   help="One percentage increase per year")
+    p.add_argument(
+        "--rates", type=float, nargs="+", required=True, help="One percentage increase per year"
+    )
     p = sub.add_parser("attrition", help="Project enrollment under annual attrition")
     p.add_argument("--enrollees", type=float, required=True)
     p.add_argument("--annual-drop", type=float, required=True, help="Annual drop, percent")

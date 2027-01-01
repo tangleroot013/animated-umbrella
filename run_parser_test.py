@@ -1,6 +1,8 @@
-from pathlib import Path
-from src.cms_parser import parse_crosswalk_from_html
 import json
+from pathlib import Path
+
+from src.cms_parser import parse_crosswalk_from_html
+
 
 def run_test():
     raw_html_path = Path("data/raw_crosswalk.html")
@@ -14,6 +16,7 @@ def run_test():
     else:
         print(f"Error: Target data file not found at {raw_html_path}")
         print("Please place your HTML file in data/raw_crosswalk.html")
+
 
 if __name__ == "__main__":
     run_test()

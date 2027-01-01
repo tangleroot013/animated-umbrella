@@ -1271,65 +1271,69 @@ import random
 from datetime import datetime, timedelta
 from pathlib import Path
 
+
 class SyntheticDataGenerator:
     def __init__(self, output_path: Path):
         self.output_path = output_path
         self.count = 1000  # Sample size
-        
+
     def generate_complaints(self):
         """Generate fake complaint records."""
-        categories = ['Billing Error', 'Network Inaccuracy', 'Claim Denial', 'Coverage Gap']
-        carriers = ['Ambetter', 'Highmark', 'Geisinger', 'UPMC', 'IBC']
-        
+        categories = ["Billing Error", "Network Inaccuracy", "Claim Denial", "Coverage Gap"]
+        carriers = ["Ambetter", "Highmark", "Geisinger", "UPMC", "IBC"]
+
         rows = []
         for i in range(self.count):
             date = datetime.now() - timedelta(days=random.randint(1, 365))
             row = {
-                'complaint_id': f"CMP-{random.randint(10000, 99999)}",
-                'submission_date': date.strftime('%Y-%m-%d'),
-                'category': random.choice(categories),
-                'carrier': random.choice(carriers),
-                'county': random.choice(['Lehigh', 'Montgomery', 'Allegheny', 'Philadelphia', 'Dauphin']),
-                'status': random.choice(['Open', 'Investigating', 'Resolved', 'Closed']),
-                'severity_score': random.randint(1, 5),
-                'anonymized_member_id': f"MEM-XXXX-{random.randint(100, 999)}"  # Fake mask
+                "complaint_id": f"CMP-{random.randint(10000, 99999)}",
+                "submission_date": date.strftime("%Y-%m-%d"),
+                "category": random.choice(categories),
+                "carrier": random.choice(carriers),
+                "county": random.choice(
+                    ["Lehigh", "Montgomery", "Allegheny", "Philadelphia", "Dauphin"]
+                ),
+                "status": random.choice(["Open", "Investigating", "Resolved", "Closed"]),
+                "severity_score": random.randint(1, 5),
+                "anonymized_member_id": f"MEM-XXXX-{random.randint(100, 999)}",  # Fake mask
             }
             rows.append(row)
-            
+
         self.output_path.mkdir(parents=True, exist_ok=True)
         output_file = self.output_path / "complaints_synthetic.csv"
-        
-        with open(output_file, 'w', newline='') as f:
+
+        with open(output_file, "w", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=row.keys())
             writer.writeheader()
             writer.writerows(rows)
-            
+
         return output_file
-    
+
     def generate_metrics_snapshot(self):
         """Generate fake monthly metrics."""
         months = [(2026 - i // 12, 12 - (i % 12)) for i in range(12)][::-1]
-        
+
         rows = []
         for year, month in months:
             row = {
-                'month': f"{year}-{month:02d}",
-                'pennie_enrollment': random.randint(80000, 90000),
-                'pid_complaints': random.randint(100, 160),
-                'cms_idr_initiations': random.randint(250000, 350000),
-                'new_filings': random.randint(0, 5),
-                'status': random.choice(['STABLE', 'STABLE', 'WARNING', 'STABLE'])
+                "month": f"{year}-{month:02d}",
+                "pennie_enrollment": random.randint(80000, 90000),
+                "pid_complaints": random.randint(100, 160),
+                "cms_idr_initiations": random.randint(250000, 350000),
+                "new_filings": random.randint(0, 5),
+                "status": random.choice(["STABLE", "STABLE", "WARNING", "STABLE"]),
             }
             rows.append(row)
-            
+
         output_file = self.output_path / "metrics_synthetic.csv"
-        
-        with open(output_file, 'w', newline='') as f:
+
+        with open(output_file, "w", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=row.keys())
             writer.writeheader()
             writer.writerows(rows)
-            
+
         return output_file
+
 
 if __name__ == "__main__":
     gen = SyntheticDataGenerator(Path("./tests/data"))
@@ -3730,8 +3734,7 @@ skip_covered = false
 @pytest.fixture
 def mock_pid_response(mocker):
     return mocker.patch(
-        'src.pipeline.AuditPipeline.fetch_from_pid',
-        return_value={"complaints": 150, "status": 200}
+        "src.pipeline.AuditPipeline.fetch_from_pid", return_value={"complaints": 150, "status": 200}
     )
 ```
 

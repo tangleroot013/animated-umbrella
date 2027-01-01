@@ -1,18 +1,14 @@
 import json
-import sys
 from typing import Any
+
 
 def get_raw_data() -> dict[str, Any]:
     """Returns the structured dataset derived from the PA ACA 2027 analysis."""
     return {
-        "metadata": {
-            "market": "Pennsylvania ACA",
-            "year": 2027,
-            "currency": "USD"
-        },
+        "metadata": {"market": "Pennsylvania ACA", "year": 2027, "currency": "USD"},
         "statewide_averages": {
             "individual": {"requested": 17.14, "approved": 15.97},
-            "small_group": {"requested": 11.49, "approved": 10.28}
+            "small_group": {"requested": 11.49, "approved": 10.28},
         },
         "carriers": [
             {"name": "Ambetter Health of Pennsylvania Inc", "requested": 40.9, "approved": 35.1},
@@ -29,14 +25,16 @@ def get_raw_data() -> dict[str, Any]:
             {"name": "QCC Insurance Company", "requested": 19.9, "approved": 21.3},
             {"name": "UPMC Health Network Inc", "requested": 12.0, "approved": 9.7},
             {"name": "UPMC Health Plan Inc", "requested": 15.8, "approved": 13.5},
-        ]
+        ],
     }
+
 
 def main():
     data = get_raw_data()
     with open("market_data.json", "w") as f:
         json.dump(data, f, indent=4)
     print("Successfully extracted metrics to market_data.json. Quack!")
+
 
 if __name__ == "__main__":
     main()
